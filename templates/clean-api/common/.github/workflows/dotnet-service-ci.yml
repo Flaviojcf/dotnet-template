@@ -3,24 +3,6 @@ name: Company.SampleService CI
 on:
   pull_request:
     branches: [main]
-    paths:
-      - src/**
-      - tests/**
-      - Directory.Build.props
-      - Directory.Packages.props
-      - .editorconfig
-      - docker-compose.yml
-      - .github/workflows/dotnet-service-ci.yml
-  push:
-    branches: [main]
-    paths:
-      - src/**
-      - tests/**
-      - Directory.Build.props
-      - Directory.Packages.props
-      - .editorconfig
-      - docker-compose.yml
-      - .github/workflows/dotnet-service-ci.yml
   workflow_dispatch:
 
 permissions:
@@ -28,21 +10,23 @@ permissions:
   pull-requests: write
   checks: write
   security-events: write
+  # O workflow reutilizável declara packages: write (publicação da imagem); sem isso aqui a execução
+  # nem começa (startup_failure). Em pull request a imagem não é publicada.
+  packages: write
 
 jobs:
   ci:
     uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/dotnet-service-ci.yml@main
     with:
       service_name: company-sample-service
-      dotnet_version: 8.0.x
+      dotnet_version: 10.0.x
       solution_path: Company.SampleService.slnx
       unit_tests_path: tests/Company.SampleService.UnitTests/Company.SampleService.UnitTests.csproj
       integration_tests_path: tests/Company.SampleService.IntegratedTests/Company.SampleService.IntegratedTests.csproj
       test_environment: Test
       coverage_threshold: 80
-      run_sonar: true
-      sonar_project_key: Flaviojcf_company-sample-service
-      sonar_organization: Flaviojcf
+      functional_tests_path: tests/Company.SampleService.FunctionalTests/Company.SampleService.FunctionalTests.csproj
       dockerfile_path: src/Company.SampleService.WebApi/Dockerfile
       docker_context: .
-    secrets: inherit
+      publish_image: false
+      run_branch_name_check: false

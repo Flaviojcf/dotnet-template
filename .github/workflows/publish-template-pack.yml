@@ -1,0 +1,183 @@
+name: Publish .NET template pack
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: [dotnet-template-v*]
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Semantic version to publish, for example 1.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  validate:
+    name: validate (${{ matrix.variation }})
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # coverage_threshold: minimum merged line coverage of unit + integrated tests, computed as the
+        # generated CI does (dotnet-service-ci.yml in Flaviojcf/flaviojcf-pipelines).
+        include:
+          - variation: cleanarchapi-default
+            template: cleanarchapi
+            coverage_threshold: 80
+            options: ''
+          - variation: cleanarchapi-postgresql
+            template: cleanarchapi
+            coverage_threshold: 80
+            options: --useSqlServer false --usePostgreSql true
+          - variation: cleanarchapi-all-providers
+            template: cleanarchapi
+            coverage_threshold: 80
+            options: --usePostgreSql true --useMongoDB true --useKafka true
+          - variation: cleanarchapi-minimal
+            template: cleanarchapi
+            coverage_threshold: 80
+            options: --useFluentValidation false --useAuth false --useSwagger false --useSerilog false --useOpenTelemetry false --useCiCd false
+          - variation: vsa-webapi-default
+            template: vsa-webapi
+            options: ''
+            # Real Refit client against a controlled HTTP handler, outside the generated solution.
+            regression_tests: tests/VsaWebApi.RegressionTests/VsaWebApi.RegressionTests.csproj
+          - variation: vsa-webapi-minimal
+            template: vsa-webapi
+            options: --useAuth false --useSwagger false --useSerilog false --useOpenTelemetry false --useCiCd false
+          - variation: vsa-worker-default
+            template: vsa-worker
+            options: ''
+          - variation: vsa-worker-without-kafka
+            template: vsa-worker
+            options: --useKafka false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Pack and install the template pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet pack DotnetCleanArchitecture.TemplatePack.csproj --configuration Release --output artifacts
+          dotnet new install artifacts/*.nupkg
+      - name: Generate, build and test ${{ matrix.variation }}
+        shell: bash
+        env:
+          VARIATION: ${{ matrix.variation }}
+          TEMPLATE: ${{ matrix.template }}
+          TEMPLATE_OPTIONS: ${{ matrix.options }}
+          REGRESSION_TESTS: ${{ matrix.regression_tests }}
+          COVERAGE_THRESHOLD: ${{ matrix.coverage_threshold }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/$VARIATION"
+          read -r -a options <<< "$TEMPLATE_OPTIONS"
+          dotnet new "$TEMPLATE" "${options[@]}" --name SmokeApp --output "$output"
+
+          # The SDK the pipelines install must match the framework the projects target.
+          if [[ -d "$output/.github/workflows" ]]; then
+            target="$(sed -n 's:.*<TargetFramework>net\([0-9]*\)\..*</TargetFramework>.*:\1:p' "$output/Directory.Build.props")"
+            for workflow in "$output"/.github/workflows/*.yml; do
+              sdk="$(sed -n 's/^ *dotnet_version: *\([0-9]*\)\..*/\1/p' "$workflow")"
+              if [[ -n "$sdk" && "$sdk" != "$target" ]]; then
+                echo "$workflow installs .NET $sdk but the projects target net$target." >&2
+                exit 1
+              fi
+            done
+          fi
+
+          mapfile -t solutions < <(find "$output" -maxdepth 1 \( -name '*.slnx' -o -name '*.sln' \))
+          if [[ "${#solutions[@]}" -ne 1 ]]; then
+            echo "Expected exactly one solution at the root of $output, found ${#solutions[@]}." >&2
+            exit 1
+          fi
+          solution="${solutions[0]}"
+
+          dotnet build "$solution" --configuration Release
+
+          # Build-only checks miss changes in HTTP exception wrapping and test discovery,
+          # so every variation runs whatever test projects its solution contains.
+          if ! grep -rlqs --include='*.csproj' -e 'Microsoft.NET.Test.Sdk' -e '<IsTestProject>true' "$output"; then
+            echo "::warning title=$VARIATION::The generated solution has no test projects."
+          fi
+          if [[ -n "$COVERAGE_THRESHOLD" ]]; then
+            # Mirrors dotnet-service-ci.yml (Flaviojcf/flaviojcf-pipelines): unit and integrated tests collect
+            # coverage (coverlet), ReportGenerator merges them and the total line rate must reach the
+            # threshold. The other test projects run without coverage, as in the generated CI.
+            # The Testcontainers tests need Docker, which the GitHub-hosted Ubuntu runners have.
+            mapfile -t test_projects < <(grep -rlsE --include='*.csproj' 'Microsoft.NET.Test.Sdk|<IsTestProject>true' "$output" | sort)
+            for project in "${test_projects[@]}"; do
+              case "$project" in
+                *.UnitTests.csproj | *.IntegratedTests.csproj)
+                  ASPNETCORE_ENVIRONMENT=Test DOTNET_ENVIRONMENT=Test dotnet test "$project" --configuration Release --no-build \
+                    --collect:"XPlat Code Coverage" --results-directory "$output/TestResults" \
+                    -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover,cobertura
+                  ;;
+                *)
+                  dotnet test "$project" --configuration Release --no-build
+                  ;;
+              esac
+            done
+
+            dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.6.3
+            "$HOME/.dotnet/tools/reportgenerator" \
+              -reports:"$output/TestResults/**/coverage.cobertura.xml" \
+              -targetdir:"$output/coverage" \
+              -reporttypes:"Cobertura;MarkdownSummary"
+
+            python3 - "$output/coverage/Cobertura.xml" "$COVERAGE_THRESHOLD" "$VARIATION" <<'PY'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          report, threshold, variation = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+          rate = float(ET.parse(report).getroot().attrib["line-rate"]) * 100
+          line = f"{variation}: line coverage {rate:.2f}% (minimum {threshold:.0f}%)"
+          print(line)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"- {line}\n")
+          if rate < threshold:
+              print(f"::error title={variation}::Line coverage {rate:.2f}% is below {threshold:.0f}%.")
+              sys.exit(1)
+          PY
+          elif grep -qs 'Microsoft.Testing.Platform' "$output/global.json"; then
+            dotnet test --solution "$solution" --configuration Release --no-build
+          else
+            dotnet test "$solution" --configuration Release --no-build
+          fi
+
+          if [[ -n "$REGRESSION_TESTS" ]]; then
+            dotnet test "$REGRESSION_TESTS" --configuration Release -p:GeneratedVsaPath="$output"
+          fi
+  publish:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/dotnet-template-v')
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - id: version
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.package_version }}
+        run: |
+          version="$REQUESTED_VERSION"
+          if [ -z "$version" ]; then version="${GITHUB_REF_NAME#dotnet-template-v}"; fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo 'Use a semantic package version.' >&2
+            exit 1
+          fi
+          printf 'value=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - run: dotnet pack DotnetCleanArchitecture.TemplatePack.csproj --configuration Release --output artifacts /p:PackageVersion=${{ steps.version.outputs.value }}
+      - run: dotnet nuget push 'artifacts/*.nupkg' --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate

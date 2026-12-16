@@ -1,15 +1,27 @@
-# Context
+# Contexto
 
-## Glossary
+## Glossário
 
-### Template Feature
+### Pacote de templates
 
-A template feature is an optional capability that can be enabled or disabled when generating a project.
+O pacote NuGet `DotnetCleanArchitecture.TemplatePack`, do tipo `Template`, que reúne os templates `dotnet new` deste
+repositório (`cleanarchapi`, `vsa-webapi` e `vsa-worker`). Cada versão publicada é imutável.
 
-### Persistence Feature
+### Feature do template
 
-A persistence feature is a template feature that adds data storage infrastructure to the generated project. Multiple persistence features can coexist in the same generated project.
+Capacidade opcional que pode ser ligada ou desligada ao gerar um projeto.
+
+### Feature de persistência
+
+Feature do template que adiciona infraestrutura de armazenamento de dados ao projeto gerado. Várias features
+de persistência podem coexistir no mesmo projeto.
 
 ### Preset
 
-A preset is a named group of template features offered as a convenience. Presets do not restrict which individual features can be selected.
+Grupo nomeado de features do template, oferecido por conveniência. Um preset não restringe quais features
+individuais podem ser escolhidas.
+
+### Variação de validação
+
+Combinação de um template com um conjunto de opções que o CI gera, compila e testa a cada PR do pacote (por
+exemplo, `vsa-worker-without-kafka`).

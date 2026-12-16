@@ -1,220 +1,102 @@
 # Company.SampleService
 
-API generated with the **Modular Clean Architecture** template.
+API gerada com o template **Modular Clean Architecture** (`cleanarchapi`).
 
-## Projects
+Antes de alterar o código (pessoas ou agentes), leia o [`AGENTS.md`](AGENTS.md): ele define as
+regras de camadas, estrutura de pastas, logs, estilo de código e testes. Os exemplos completos
+por camada, com o código deste projeto, ficam em [`docs/`](docs/index.md) (publicados no
+TechDocs do Backstage pelo `mkdocs.yml`).
 
-| Project | Description |
+## Projetos
+
+| Projeto | Descrição |
 |---|---|
-| `Domain` | Entities, domain exceptions, repository interfaces |
-| `Application` | Use cases, CQRS abstractions, validation |
-| `Messages` | Shared message contracts (events) |
-| `Infrastructure.Auth` | JWT authentication, BCrypt password hashing _(optional)_ |
-| `Infrastructure.SqlServer` | EF Core + SQL Server persistence _(optional)_ |
-| `Infrastructure.PostgreSql` | EF Core + PostgreSQL persistence _(optional)_ |
-| `Infrastructure.MongoDb` | MongoDB.Driver persistence _(optional)_ |
-| `Infrastructure.Kafka` | Kafka message publishing via Confluent.Kafka _(optional)_ |
-| `WebApi` | ASP.NET Core Web API — controllers, middleware, DI |
-| `CommomTestsUtilities` | Shared test builders and fakes |
-| `UnitTests` | Use case unit tests |
-| `IntegratedTests` | Controller integration tests |
-| `FunctionalTests` | BDD scenarios with Reqnroll |
+| `Domain` | Entidades, erros de domínio, interfaces de repositório, `Result` |
+| `Application` | Use cases (um por ação), validação, contratos de serviços externos e de mensageria |
+| `Infrastructure.Http` | Cliente HTTP de exemplo com Refit + Polly |
+| `Infrastructure.Auth` | JWT e hash de senha com BCrypt _(opcional)_ |
+| `Infrastructure.SqlServer` | EF Core + SQL Server _(opcional)_ |
+| `Infrastructure.PostgreSql` | EF Core + PostgreSQL _(opcional)_ |
+| `Infrastructure.MongoDb` | MongoDB.Driver _(opcional)_ |
+| `Infrastructure.Kafka` | Publicação de mensagens com Confluent.Kafka _(opcional)_ |
+| `WebApi` | ASP.NET Core: controllers, middleware, composição da DI |
+| `CodeStyle.Analyzers` | Analyzer da casa (regra FJC0001), aplicado a todos os projetos |
+| `CommonTestsUtilities` | Builders e dublês compartilhados pelos testes |
+| `UnitTests` | Entidades, use cases e analyzer |
+| `IntegratedTests` | Endpoints pelo pipeline HTTP real e adapters de infraestrutura contra banco e broker reais (Testcontainers, exige Docker) |
+| `FunctionalTests` | Cenários BDD com Reqnroll |
 
----
-
-## Getting started
-
-### Install the template
+## Rodando
 
 ```bash
-dotnet new install ./path/to/DotnetCleanArchitecture.TemplatePack.csproj
-```
+dotnet build -c Release   # avisos são erros
+dotnet test -c Release
 
-Or from NuGet (once published):
-
-```bash
-dotnet new install DotnetCleanArchitecture.Templates
-```
-
-### Create a new project
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService
-```
-
-This generates the project inside a `MyCompany.MyService/` folder using the default options:
-SQL Server + MediatR + FluentValidation + Serilog + OpenTelemetry + Swagger + Auth.
-
----
-
-## Template options
-
-All options are boolean flags. Pass `--<flag>` to enable or `--<flag> false` to disable.
-
-### Persistence (multiple allowed)
-
-| Flag | Default | Description |
-|---|---|---|
-| `--useSqlServer` | `true` | EF Core with SQL Server |
-| `--usePostgreSql` | `false` | EF Core with PostgreSQL |
-| `--useMongoDB` | `false` | MongoDB.Driver |
-
-### Messaging (multiple allowed)
-
-| Flag | Default | Description |
-|---|---|---|
-| `--useKafka` | `false` | Confluent.Kafka message publisher |
-
-### Libraries
-
-| Flag | Default | Description |
-|---|---|---|
-| `--useMediatR` | `true` | MediatR for CQRS dispatch. When disabled, use cases are injected directly into controllers |
-| `--useFluentValidation` | `true` | FluentValidation for request validation |
-| `--useSerilog` | `true` | Serilog for structured logging |
-| `--useOpenTelemetry` | `true` | OpenTelemetry tracing and metrics |
-| `--useSwagger` | `true` | Swashbuckle + API versioning |
-| `--useAuth` | `true` | JWT Bearer authentication + BCrypt |
-| `--useCiCd` | `true` | GitHub Actions wrappers for `flaviojcf-pipelines` reusable CI/CD workflows |
-
-### CI/CD naming
-
-When CI/CD is enabled, pass `--serviceSlug` to define the service name used by workflows,
-container image names, Kubernetes resource names, and the SonarCloud project key.
-
-```bash
-dotnet new cleanarchapi -n Fcg.Identity \
-  --serviceSlug fcg-identity
-```
-
----
-
-## Usage examples
-
-### Minimal — SQL Server only, all libs enabled (default)
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService
-```
-
-### PostgreSQL instead of SQL Server
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useSqlServer false \
-  --usePostgreSql
-```
-
-### Multiple databases — SQL Server + MongoDB
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useMongoDB
-```
-
-### PostgreSQL + Kafka
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useSqlServer false \
-  --usePostgreSql \
-  --useKafka
-```
-
-### All databases + Kafka
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --usePostgreSql \
-  --useMongoDB \
-  --useKafka
-```
-
-### Without MediatR (direct use case injection)
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useMediatR false
-```
-
-Controllers will inject use cases directly:
-
-```csharp
-public ItemsController(
-    ICommandHandler<CreateItemRequest, CreateItemResponse> createItem,
-    IQueryHandler<GetItemByIdRequest, GetItemByIdResponse> getItemById)
-```
-
-### Without authentication
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useAuth false
-```
-
-### Without CI/CD workflows
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useCiCd false
-```
-
-### Minimal setup — no observability, no swagger, no auth
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useAuth false \
-  --useSwagger false \
-  --useSerilog false \
-  --useOpenTelemetry false
-```
-
-### Full example — MongoDB + Kafka, no MediatR, no auth
-
-```bash
-dotnet new cleanarchapi -n MyCompany.MyService \
-  --useSqlServer false \
-  --useMongoDB \
-  --useKafka \
-  --useMediatR false \
-  --useAuth false
-```
-
----
-
-## Running the project
-
-```bash
-# Restore and build
-dotnet restore
-dotnet build
-
-# Run all tests
-dotnet test
-
-# Start with Docker Compose (spins up selected databases and Seq)
+# Dependências locais (bancos, Kafka, Seq) e a API
 docker compose up -d
 dotnet run --project src/Company.SampleService.WebApi
 ```
 
----
+`dotnet run` sobe no ambiente `Development` e usa os valores locais de
+`appsettings.Development.json`. O `appsettings.json` não guarda segredos; nos ambientes, a
+configuração vem do repositório `company-sample-service-config` e os segredos do Infisical.
+Veja [`docs/configuration.md`](docs/configuration.md).
 
-## Project structure
+## Estrutura
 
-```
+```text
 src/
   Company.SampleService.Domain/
   Company.SampleService.Application/
-  Company.SampleService.Messages/
-  Company.SampleService.Infrastructure.Auth/       # present if --useAuth
-  Company.SampleService.Infrastructure.SqlServer/  # present if --useSqlServer
-  Company.SampleService.Infrastructure.PostgreSql/ # present if --usePostgreSql
-  Company.SampleService.Infrastructure.MongoDb/    # present if --useMongoDB
-  Company.SampleService.Infrastructure.Kafka/      # present if --useKafka
+  Company.SampleService.Infrastructure.Http/
+  Company.SampleService.Infrastructure.Auth/        # --useAuth
+  Company.SampleService.Infrastructure.SqlServer/   # --useSqlServer
+  Company.SampleService.Infrastructure.PostgreSql/  # --usePostgreSql
+  Company.SampleService.Infrastructure.MongoDb/     # --useMongoDB
+  Company.SampleService.Infrastructure.Kafka/       # --useKafka
   Company.SampleService.WebApi/
+  Company.SampleService.CodeStyle.Analyzers/
 tests/
-  Company.SampleService.CommomTestsUtilities/
+  Company.SampleService.CommonTestsUtilities/
   Company.SampleService.UnitTests/
   Company.SampleService.IntegratedTests/
   Company.SampleService.FunctionalTests/
+docs/                                               # TechDocs (mkdocs.yml)
 ```
+
+## Opções do template
+
+Gerado pelo portal (Backstage) ou com `dotnet new cleanarchapi -n <Nome>`. Todas as opções são
+booleanas: `--<opção> true|false`.
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `--useSqlServer` | `true` | EF Core com SQL Server |
+| `--usePostgreSql` | `false` | EF Core com PostgreSQL |
+| `--useMongoDB` | `false` | MongoDB.Driver |
+| `--useKafka` | `false` | Publicação de mensagens no Kafka |
+| `--useFluentValidation` | `true` | Validação de entrada com FluentValidation |
+| `--useSerilog` | `true` | Logs no console com Serilog |
+| `--useOpenTelemetry` | `true` | Traces e métricas com OpenTelemetry |
+| `--useSwagger` | `true` | Swagger + versionamento de API |
+| `--useAuth` | `true` | JWT Bearer + BCrypt |
+| `--useCiCd` | `true` | Workflows do GitHub Actions que chamam `Flaviojcf/flaviojcf-pipelines` |
+| `--serviceSlug` | `company-sample-service` | Nome kebab-case usado no CI/CD, na imagem e no Kubernetes |
+
+Exemplo, PostgreSQL + Kafka sem autenticação:
+
+```bash
+dotnet new cleanarchapi -n MinhaEmpresa.MeuServico \
+  --serviceSlug meu-servico \
+  --useSqlServer false --usePostgreSql true --useKafka true --useAuth false
+```
+
+## CI/CD
+
+- `.github/workflows/dotnet-service-ci.yml`: build, testes e cobertura em cada PR.
+- `.github/workflows/gitops-delivery.yml`: no merge em `main`, publica a imagem e entrega em dsv.
+- `.github/workflows/promote-prd.yml`: promoção manual para prd.
+- `.github/workflows/branch-name-check.yml`: padrão de nome de branch do workflow base.
+- `.github/dependabot.yml`: atualizações semanais de NuGet, GitHub Actions e Docker.
+
+Os workflows reutilizáveis de `Flaviojcf/flaviojcf-pipelines` são referenciados por `@main`.

@@ -6,4 +6,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
+
+  <!-- House code style (FJC rules) for every project except the analyzers themselves. -->
+  <ItemGroup Condition="!$(MSBuildProjectName.EndsWith('Analyzers'))">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Company.SampleService.CodeStyle.Analyzers/Company.SampleService.CodeStyle.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
 </Project>

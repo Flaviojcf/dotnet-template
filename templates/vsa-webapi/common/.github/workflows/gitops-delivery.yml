@@ -1,0 +1,46 @@
+name: Company.SampleService GitOps Delivery
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  security-events: write
+  packages: write
+
+jobs:
+  ci:
+    uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/dotnet-service-ci.yml@main
+    with:
+      service_name: company-sample-service
+      dotnet_version: 10.0.x
+      solution_path: Company.SampleService.slnx
+      unit_tests_path: tests/Company.SampleService.UnitTests/Company.SampleService.UnitTests.csproj
+      integration_tests_path: tests/Company.SampleService.IntegratedTests/Company.SampleService.IntegratedTests.csproj
+      test_environment: Test
+      coverage_threshold: 80
+      dockerfile_path: src/Company.SampleService.WebApi/Dockerfile
+      docker_context: .
+      publish_image: true
+      allow_publish_from_non_main_ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' }}
+      run_branch_name_check: false
+
+  deploy-dsv:
+    needs: ci
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') }}
+    uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/helm-values-image-update.yml@main
+    with:
+      service_name: company-sample-service
+      gitops_repository: ${{ github.repository_owner }}/company-sample-service-config
+      values_file: environments/dsv.yaml
+      enable_on_first_delivery: true
+      image_uri: ${{ needs.ci.outputs.image_uri }}
+      image_digest: ${{ needs.ci.outputs.image_digest }}
+      commit_message: "chore(gitops): deploy company-sample-service to dsv"
+    secrets:
+      GITOPS_APP_ID: ${{ secrets.GITOPS_APP_ID }}
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

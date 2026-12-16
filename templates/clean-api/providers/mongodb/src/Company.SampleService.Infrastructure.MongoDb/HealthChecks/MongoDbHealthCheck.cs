@@ -20,6 +20,7 @@ public sealed class MongoDbHealthCheck : IHealthCheck
         try
         {
             await _database.RunCommandAsync((Command<BsonDocument>)"{ ping: 1 }", cancellationToken: cancellationToken);
+
             return HealthCheckResult.Healthy();
         }
         catch (Exception exception)

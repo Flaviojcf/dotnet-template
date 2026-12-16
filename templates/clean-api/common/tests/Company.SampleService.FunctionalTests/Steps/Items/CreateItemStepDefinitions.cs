@@ -1,7 +1,8 @@
 using Company.SampleService.Application.UseCases.Items.CreateItem;
-using Company.SampleService.CommomTestsUtilities.Builders.Items;
-using Company.SampleService.CommomTestsUtilities.TestDoubles;
+using Company.SampleService.CommonTestsUtilities.Builders.Items;
+using Company.SampleService.CommonTestsUtilities.TestDoubles;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Reqnroll;
 
 namespace Company.SampleService.FunctionalTests.Steps.Items;
@@ -21,8 +22,17 @@ public sealed class CreateItemStepDefinitions
     [When("eu executar o caso de uso de criacao")]
     public async Task WhenEuExecutarOCasoDeUsoDeCriacao()
     {
-        var sut = new CreateItemUseCase(new InMemoryItemRepository(), new FakeUnitOfWork(), new FakeMessagePublisher());
-        var result = await sut.Handle(_request, CancellationToken.None);
+        var sut = new CreateItemUseCase(
+#if (useFluentValidation)
+            new CreateItemRequestValidator(),
+#endif
+            new InMemoryItemRepository(),
+            new FakeUnitOfWork(),
+            new FakeMessagePublisher(),
+            NullLogger<CreateItemUseCase>.Instance);
+
+        var result = await sut.ExecuteAsync(_request, CancellationToken.None);
+
         _response = result.Value;
     }
 
@@ -30,6 +40,7 @@ public sealed class CreateItemStepDefinitions
     public void ThenOItemDeveSerCriadoComSucesso()
     {
         _response.Id.Should().NotBeEmpty();
+
         _response.Name.Should().Be(_request.Name);
     }
 }

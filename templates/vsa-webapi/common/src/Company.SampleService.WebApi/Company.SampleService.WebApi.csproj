@@ -5,6 +5,7 @@
 #endif
 #if (useAuth)
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
 #endif
 #if (useOpenTelemetry)
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
@@ -22,9 +23,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="appsettings.Docker.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <Content Update="appsettings.*.json">
       <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <!-- Local-only settings: never shipped in the container image. -->
+    <Content Update="appsettings.Development.json;appsettings.Test.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
 </Project>

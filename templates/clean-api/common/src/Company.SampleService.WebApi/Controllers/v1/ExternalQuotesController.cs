@@ -1,27 +1,39 @@
-using Company.SampleService.Application.Abstractions.ExternalServices;
+using Company.SampleService.Application.UseCases.ExternalQuotes.GetZenQuote;
+using Company.SampleService.WebApi.Extensions;
 using Company.SampleService.WebApi.Models;
-#if (useMediatR)
-using MediatR;
-#endif
 using Microsoft.AspNetCore.Mvc;
 
 namespace Company.SampleService.WebApi.Controllers.v1;
 
 public sealed class ExternalQuotesController : BaseApiController
 {
-#if (useMediatR)
-    public ExternalQuotesController(IMediator mediator) : base(mediator)
+    private readonly ILogger<ExternalQuotesController> _logger;
+
+    public ExternalQuotesController(ILogger<ExternalQuotesController> logger)
     {
+        _logger = logger;
     }
-#endif
 
     [HttpGet("zen")]
-    [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<GetZenQuoteResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> GetZen(
-        [FromServices] IExternalQuoteClient externalQuoteClient,
+        [FromServices] IGetZenQuoteUseCase getZenQuote,
         CancellationToken cancellationToken)
     {
-        var quote = await externalQuoteClient.GetZenAsync(cancellationToken);
-        return Ok(ApiResponse<string>.FromSuccess(quote));
+        _logger.LogGetZenQuoteReceived(CurrentTraceId());
+
+        var result = await getZenQuote.ExecuteAsync(cancellationToken);
+
+        if (result.IsFailure)
+        {
+            _logger.LogGetZenQuoteFailed(result.Error.Code, result.Error.Type);
+
+            return result.Error.ToActionResult();
+        }
+
+        _logger.LogGetZenQuoteCompleted();
+
+        return Ok(ApiResponse<GetZenQuoteResponse>.FromSuccess(result.Value));
     }
 }

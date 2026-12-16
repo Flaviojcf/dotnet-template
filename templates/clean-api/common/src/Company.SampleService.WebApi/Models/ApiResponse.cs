@@ -6,15 +6,21 @@ public sealed class ApiResponse<T>
     public T? Data { get; init; }
     public string? Message { get; init; }
 
-    public static ApiResponse<T> FromSuccess(T data) => new()
+    public static ApiResponse<T> FromSuccess(T data)
     {
-        Success = true,
-        Data = data
-    };
+        return new()
+        {
+            Success = true,
+            Data = data
+        };
+    }
 
-    public static ApiResponse<T> FromFailure(string message) => new()
+    public static ApiResponse<T> FromFailure(string message)
     {
-        Success = false,
-        Message = message
-    };
+        return new()
+        {
+            Success = false,
+            Message = message
+        };
+    }
 }

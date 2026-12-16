@@ -1,49 +1,63 @@
 # Company.SampleService
 
-Worker generated with the **VSA Worker** template.
+Worker .NET 10 gerado pelo template **VSA Worker** (`vsa-worker`), organizado em fatias verticais.
+Documentação completa no TechDocs (`docs/`) e regras para agentes em [`AGENTS.md`](AGENTS.md).
 
-## Projects
+## Projetos
 
-| Project | Description |
+| Projeto | Descrição |
 |---|---|
-| `Application` | Vertical slices, background consumers, and application services |
-| `Worker` | .NET worker host, configuration, Dockerfile, and process entry point |
+| `src/Company.SampleService.Application` | Fatias (consumidores e use cases), base Kafka e integrações |
+| `src/Company.SampleService.Worker` | Host do worker, `/health`, Dockerfile |
+| `src/Company.SampleService.CodeStyle.Analyzers` | Analyzer da casa (FJC0001) e o code fix |
+| `tests/Company.SampleService.UnitTests` | Testes unitários |
+| `tests/Company.SampleService.IntegratedTests` | Testes integrados do host em memória |
 
-## Create a new project
+## Criar um projeto
 
 ```bash
-dotnet new vsa-worker -n MyCompany.MyWorker
+dotnet new vsa-worker -n MinhaEmpresa.MeuWorker --serviceSlug meu-worker
 ```
 
-## Template options
-
-| Flag | Default | Description |
+| Opção | Padrão | Descrição |
 |---|---|---|
-| `--useKafka` | `true` | Adds a sample Kafka consumer with Confluent.Kafka |
-| `--useSerilog` | `true` | Adds Serilog console/Seq logging |
-| `--useCiCd` | `true` | Adds GitHub Actions wrappers for `flaviojcf-pipelines` |
-| `--serviceSlug` | `company-sample-service` | Kebab-case name used by delivery resources |
+| `--useKafka` | `true` | Consumidor Kafka de exemplo (Confluent.Kafka) e health check do consumidor |
+| `--useSerilog` | `true` | Logs com Serilog (console; Seq em desenvolvimento e Docker) |
+| `--useCiCd` | `true` | Workflows do GitHub Actions que usam `Flaviojcf/flaviojcf-pipelines` |
+| `--serviceSlug` | `company-sample-service` | Nome kebab-case usado em imagem, CI/CD e Compose |
 
-## Running locally
+## Executar
 
 ```bash
-dotnet restore
-dotnet build
+dotnet build -c Release
+dotnet test -c Release
 dotnet run --project src/Company.SampleService.Worker
+curl http://localhost:5080/health
 ```
 
-With Docker Compose:
+Com Docker Compose (Kafka, Kafka UI e Seq locais; `/health` em `http://localhost:8082/health`):
 
 ```bash
 docker compose up -d
 ```
 
-## Project structure
+## Saúde
 
-```text
-src/
-  Company.SampleService.Application/
-    Features/
-      SampleEvent/
-  Company.SampleService.Worker/
-```
+O worker expõe só `GET /health` (porta 8080 no container), usado pelas probes do cluster. Fica
+unhealthy quando um consumidor Kafka para ou deixa de fazer poll por mais de
+`KafkaSettings:HeartbeatTimeoutSeconds`.
+
+## Configuração
+
+- `appsettings.json`: sem segredos e sem endereços de ambiente.
+- `appsettings.Development.json`: valores só de desenvolvimento local (não vai para a imagem).
+- dsv/prd: `environments/appsettings.<amb>.json` do repositório `company-sample-service-config`, montado em
+  `config/appsettings.json`; segredos como `"infisical:<Chave>"`, entregues por variável de ambiente.
+- As options são validadas na inicialização: se faltar configuração, o worker não sobe.
+
+## CI/CD
+
+- PR: build, testes unitários e integrados, cobertura (≥ 80%), varreduras e build da imagem.
+- Push na `main`: publica a imagem e atualiza `environments/dsv.yaml` no repositório de config.
+- Promoção para PRD: workflow manual **Promote to PRD**.
+- Dependabot: NuGet, GitHub Actions e Docker, semanal, com minor e patch agrupados.

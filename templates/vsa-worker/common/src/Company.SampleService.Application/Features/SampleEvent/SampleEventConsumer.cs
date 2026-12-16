@@ -1,37 +1,45 @@
-using Company.SampleService.Application.Common.Abstractions;
-using Company.SampleService.Application.Common.Services;
+using Company.SampleService.Application.Common.Kafka;
 using Company.SampleService.Application.Common.Settings;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Company.SampleService.Application.Features.SampleEvent;
 
+/// <summary>Entry point of the slice: receives the event from Kafka and hands it to the use case.</summary>
 public sealed class SampleEventConsumer : BaseKafkaConsumer<SampleEvent>
 {
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<SampleEventConsumer> _logger;
-    private readonly SampleNotificationService _notificationService;
 
     public SampleEventConsumer(
-        ILogger<SampleEventConsumer> logger,
+        IKafkaConsumerFactory consumerFactory,
+        KafkaConsumerMonitor monitor,
         IOptions<KafkaSettings> kafkaSettings,
-        SampleNotificationService notificationService)
+        IServiceScopeFactory scopeFactory,
+        ILogger<SampleEventConsumer> logger)
         : base(
+            consumerFactory,
+            monitor,
             logger,
-            kafkaSettings.Value.BootstrapServers,
-            kafkaSettings.Value.GroupId,
             kafkaSettings.Value.Topics.SampleEvent,
             kafkaSettings.Value.ConsumerTimeoutMs)
     {
+        _scopeFactory = scopeFactory;
+
         _logger = logger;
-        _notificationService = notificationService;
     }
 
     protected override async Task ProcessEventAsync(SampleEvent @event, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Processing SampleEvent {EventId}", @event.Id);
+        _logger.LogSampleEventReceived(@event.Id);
 
-        await _notificationService.SendAsync(@event.Recipient, @event.Message, cancellationToken);
+        await using var scope = _scopeFactory.CreateAsyncScope();
 
-        _logger.LogInformation("SampleEvent {EventId} processed", @event.Id);
+        var useCase = scope.ServiceProvider.GetRequiredService<IProcessSampleEventUseCase>();
+
+        var processed = await useCase.ExecuteAsync(@event, cancellationToken);
+
+        _logger.LogSampleEventHandled(@event.Id, processed);
     }
 }

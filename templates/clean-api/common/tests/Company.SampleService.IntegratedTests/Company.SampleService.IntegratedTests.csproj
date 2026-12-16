@@ -12,6 +12,18 @@
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+#if (useSqlServer)
+    <PackageReference Include="Testcontainers.MsSql" />
+#endif
+#if (usePostgreSql)
+    <PackageReference Include="Testcontainers.PostgreSql" />
+#endif
+#if (useMongoDB)
+    <PackageReference Include="Testcontainers.MongoDb" />
+#endif
+#if (useKafka)
+    <PackageReference Include="Testcontainers.Kafka" />
+#endif
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -22,6 +34,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Company.SampleService.WebApi\Company.SampleService.WebApi.csproj" />
-    <ProjectReference Include="..\Company.SampleService.CommomTestsUtilities\Company.SampleService.CommomTestsUtilities.csproj" />
+    <ProjectReference Include="..\Company.SampleService.CommonTestsUtilities\Company.SampleService.CommonTestsUtilities.csproj" />
   </ItemGroup>
 </Project>

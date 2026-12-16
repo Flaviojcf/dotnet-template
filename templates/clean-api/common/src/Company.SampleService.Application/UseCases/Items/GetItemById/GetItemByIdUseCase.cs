@@ -1,35 +1,33 @@
-using Company.SampleService.Application.Abstractions.Messaging;
 using Company.SampleService.Domain;
 using Company.SampleService.Domain.Items;
-using Company.SampleService.Messages;
+using Microsoft.Extensions.Logging;
 
 namespace Company.SampleService.Application.UseCases.Items.GetItemById;
 
 public sealed class GetItemByIdUseCase : IGetItemByIdUseCase
 {
     private readonly IItemRepository _itemRepository;
+    private readonly ILogger<GetItemByIdUseCase> _logger;
 
-    public GetItemByIdUseCase(IItemRepository itemRepository)
+    public GetItemByIdUseCase(IItemRepository itemRepository, ILogger<GetItemByIdUseCase> logger)
     {
         _itemRepository = itemRepository;
+
+        _logger = logger;
     }
 
-#if (useMediatR)
-    public async Task<Result<GetItemByIdResponse>> Handle(GetItemByIdRequest request, CancellationToken cancellationToken)
-#else
-    public async Task<Result<GetItemByIdResponse>> Handle(GetItemByIdRequest query, CancellationToken cancellationToken)
-#endif
+    public async Task<Result<GetItemByIdResponse>> ExecuteAsync(GetItemByIdRequest request, CancellationToken cancellationToken)
     {
-#if (useMediatR)
         var item = await _itemRepository.GetByIdAsync(request.Id, cancellationToken);
-#else
-        var item = await _itemRepository.GetByIdAsync(query.Id, cancellationToken);
-#endif
 
         if (item is null)
         {
-            return Error.NotFound("Item.NotFound", ResourceMessages.ItemNotFound);
+            _logger.LogGetItemByIdRejected(request.Id, ItemErrors.NotFound.Code, ItemErrors.NotFound.Message);
+
+            return ItemErrors.NotFound;
         }
+
+        _logger.LogItemFound(item.Id);
 
         return new GetItemByIdResponse(item.Id, item.Name, item.Price, item.CreatedAt);
     }

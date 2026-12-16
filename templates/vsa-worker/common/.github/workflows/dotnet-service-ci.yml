@@ -1,14 +1,31 @@
-name: .NET Worker CI
+name: Company.SampleService CI
 
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  security-events: write
+  # O workflow reutilizável declara packages: write (publicação da imagem); sem isso aqui a execução
+  # nem começa (startup_failure). Em pull request a imagem não é publicada.
+  packages: write
 
 jobs:
   ci:
     uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/dotnet-service-ci.yml@main
     with:
-      service-name: company-sample-service
-      solution-path: Company.SampleService.slnx
+      service_name: company-sample-service
+      dotnet_version: 10.0.x
+      solution_path: Company.SampleService.slnx
+      unit_tests_path: tests/Company.SampleService.UnitTests/Company.SampleService.UnitTests.csproj
+      integration_tests_path: tests/Company.SampleService.IntegratedTests/Company.SampleService.IntegratedTests.csproj
+      test_environment: Test
+      coverage_threshold: 80
+      dockerfile_path: src/Company.SampleService.Worker/Dockerfile
+      docker_context: .
+      publish_image: false
+      run_branch_name_check: false

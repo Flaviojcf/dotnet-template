@@ -2,7 +2,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Company.SampleService.Application.Common.Services;
 
-public sealed class SampleNotificationService
+/// <summary>Sample outbound integration: replace with the real notification provider.</summary>
+public sealed class SampleNotificationService : ISampleNotificationService
 {
     private readonly ILogger<SampleNotificationService> _logger;
 
@@ -13,7 +14,9 @@ public sealed class SampleNotificationService
 
     public Task SendAsync(string recipient, string message, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Sending sample notification to {Recipient}: {Message}", recipient, message);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _logger.LogSampleNotificationSent(message.Length);
 
         return Task.CompletedTask;
     }

@@ -8,14 +8,18 @@ public readonly struct Result<TValue>
     private Result(TValue value)
     {
         IsSuccess = true;
+
         _value = value;
+
         _error = null;
     }
 
     private Result(Error error)
     {
         IsSuccess = false;
+
         _value = default;
+
         _error = error;
     }
 
@@ -30,8 +34,15 @@ public readonly struct Result<TValue>
         ? _error!
         : throw new InvalidOperationException("Cannot access Error of a successful Result.");
 
-    public static Result<TValue> Success(TValue value) => new(value);
-    public static Result<TValue> Failure(Error error) => new(error);
+    public static Result<TValue> Success(TValue value)
+    {
+        return new(value);
+    }
+
+    public static Result<TValue> Failure(Error error)
+    {
+        return new(error);
+    }
 
     public static implicit operator Result<TValue>(TValue value) => Success(value);
     public static implicit operator Result<TValue>(Error error) => Failure(error);

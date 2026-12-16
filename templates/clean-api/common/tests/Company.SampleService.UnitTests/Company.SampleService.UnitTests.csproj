@@ -10,6 +10,8 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
@@ -21,8 +23,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Company.SampleService.Application\Company.SampleService.Application.csproj" />
+    <ProjectReference Include="..\..\src\Company.SampleService.CodeStyle.Analyzers\Company.SampleService.CodeStyle.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\Company.SampleService.Domain\Company.SampleService.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Company.SampleService.Messages\Company.SampleService.Messages.csproj" />
-    <ProjectReference Include="..\Company.SampleService.CommomTestsUtilities\Company.SampleService.CommomTestsUtilities.csproj" />
+    <ProjectReference Include="..\..\src\Company.SampleService.Infrastructure.Http\Company.SampleService.Infrastructure.Http.csproj" />
+#if (useAuth)
+    <ProjectReference Include="..\..\src\Company.SampleService.Infrastructure.Auth\Company.SampleService.Infrastructure.Auth.csproj" />
+#endif
+    <ProjectReference Include="..\Company.SampleService.CommonTestsUtilities\Company.SampleService.CommonTestsUtilities.csproj" />
   </ItemGroup>
 </Project>

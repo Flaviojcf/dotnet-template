@@ -42,7 +42,7 @@
     "useCiCd": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Include GitHub Actions wrappers for the flaviojcf-pipelines reusable CI/CD workflows.",
+      "description": "Include GitHub Actions wrappers for the Flaviojcf/flaviojcf-pipelines reusable CI/CD workflows.",
       "defaultValue": "true"
     },
     "serviceSlug": {
@@ -61,7 +61,13 @@
         {
           "condition": "(!useCiCd)",
           "exclude": [
-            ".github/**"
+            ".github/workflows/**"
+          ]
+        },
+        {
+          "condition": "(!useAuth)",
+          "exclude": [
+            "tests/Company.SampleService.IntegratedTests/Configurations/TestAuthHandler.cs"
           ]
         }
       ]

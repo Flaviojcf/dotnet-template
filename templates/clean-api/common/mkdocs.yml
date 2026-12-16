@@ -1,0 +1,19 @@
+site_name: Company.SampleService
+site_description: Documentação técnica da API Company.SampleService.
+
+docs_dir: docs
+
+nav:
+  - Início: index.md
+  - Arquitetura:
+      - Domain: architecture/domain.md
+      - Application: architecture/application.md
+      - Infrastructure: architecture/infrastructure.md
+      - WebApi: architecture/webapi.md
+      - Logs estruturados: architecture/logging.md
+      - Estilo de código: architecture/code-style.md
+      - Testes: architecture/testing.md
+  - Configuração: configuration.md
+
+plugins:
+  - techdocs-core
