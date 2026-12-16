@@ -47,7 +47,7 @@ dotnet run --project src/Company.SampleService.WebApi
 
 ## Entrega
 
-- PR para `main`: CI de `Flaviojcf/flaviojcf-pipelines` (build, testes, cobertura, imagem).
+- PR para `main`: CI de `Flaviojcf/pipelines` (build, testes, cobertura, imagem).
 - Merge em `main`: publica a imagem e atualiza `environments/dsv.yaml` no repositório
   `company-sample-service-config`; o Argo CD aplica em dsv.
 - Promoção para prd: workflow manual **Promote to PRD**, que copia a imagem de dsv quando

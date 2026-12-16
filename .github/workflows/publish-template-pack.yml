@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         # coverage_threshold: minimum merged line coverage of unit + integrated tests, computed as the
-        # generated CI does (dotnet-service-ci.yml in Flaviojcf/flaviojcf-pipelines).
+        # generated CI does (dotnet-service-ci.yml in Flaviojcf/pipelines).
         include:
           - variation: cleanarchapi-default
             template: cleanarchapi
@@ -110,7 +110,7 @@ jobs:
             echo "::warning title=$VARIATION::The generated solution has no test projects."
           fi
           if [[ -n "$COVERAGE_THRESHOLD" ]]; then
-            # Mirrors dotnet-service-ci.yml (Flaviojcf/flaviojcf-pipelines): unit and integrated tests collect
+            # Mirrors dotnet-service-ci.yml (Flaviojcf/pipelines): unit and integrated tests collect
             # coverage (coverlet), ReportGenerator merges them and the total line rate must reach the
             # threshold. The other test projects run without coverage, as in the generated CI.
             # The Testcontainers tests need Docker, which the GitHub-hosted Ubuntu runners have.

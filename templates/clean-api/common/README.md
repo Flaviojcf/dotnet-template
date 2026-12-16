@@ -80,7 +80,7 @@ booleanas: `--<opção> true|false`.
 | `--useOpenTelemetry` | `true` | Traces e métricas com OpenTelemetry |
 | `--useSwagger` | `true` | Swagger + versionamento de API |
 | `--useAuth` | `true` | JWT Bearer + BCrypt |
-| `--useCiCd` | `true` | Workflows do GitHub Actions que chamam `Flaviojcf/flaviojcf-pipelines` |
+| `--useCiCd` | `true` | Workflows do GitHub Actions que chamam `Flaviojcf/pipelines` |
 | `--serviceSlug` | `company-sample-service` | Nome kebab-case usado no CI/CD, na imagem e no Kubernetes |
 
 Exemplo, PostgreSQL + Kafka sem autenticação:
@@ -99,4 +99,4 @@ dotnet new cleanarchapi -n MinhaEmpresa.MeuServico \
 - `.github/workflows/branch-name-check.yml`: padrão de nome de branch do workflow base.
 - `.github/dependabot.yml`: atualizações semanais de NuGet, GitHub Actions e Docker.
 
-Os workflows reutilizáveis de `Flaviojcf/flaviojcf-pipelines` são referenciados por `@main`.
+Os workflows reutilizáveis de `Flaviojcf/pipelines` são referenciados por `@main`.

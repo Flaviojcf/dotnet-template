@@ -97,7 +97,7 @@ Cada action faz três coisas: **adapta a entrada HTTP → chama a interface do u
 
 - **MUST** Branch com prefixo `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` ou `test/`; nunca trabalhar na `main`.
 - **MUST** Conventional Commits.
-- O CI (`Flaviojcf/flaviojcf-pipelines`, `@main`) compila, roda UnitTests e IntegratedTests, mede cobertura, faz varredura de segredos/dependências e valida a imagem Docker.
+- O CI (`Flaviojcf/pipelines`, `@main`) compila, roda UnitTests e IntegratedTests, mede cobertura, faz varredura de segredos/dependências e valida a imagem Docker.
 
 ## 9. Checklist de PR
 

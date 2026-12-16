@@ -78,7 +78,7 @@ CodeStyle.Analyzers ─► analyzer da casa (FJC0001), ligado a todos os projeto
 ## 8. Git e CI
 
 - **MUST** Branch com prefixo `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` ou `test/`; Conventional Commits.
-- O CI (`Flaviojcf/flaviojcf-pipelines`, `@main`) compila, roda os testes, mede cobertura, faz varreduras e valida a imagem Docker.
+- O CI (`Flaviojcf/pipelines`, `@main`) compila, roda os testes, mede cobertura, faz varreduras e valida a imagem Docker.
 
 ## 9. Checklist de PR
 

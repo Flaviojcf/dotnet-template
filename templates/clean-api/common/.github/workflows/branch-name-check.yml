@@ -11,4 +11,4 @@ permissions:
 
 jobs:
   branch-name:
-    uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/branch-name-check.yml@main
+    uses: Flaviojcf/pipelines/.github/workflows/branch-name-check.yml@main

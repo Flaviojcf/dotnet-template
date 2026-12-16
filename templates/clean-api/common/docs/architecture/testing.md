@@ -236,6 +236,6 @@ dotnet build -c Release   # 0 avisos: avisos são erros (TreatWarningsAsErrors)
 dotnet test -c Release
 ```
 
-No CI (`Flaviojcf/flaviojcf-pipelines`), unitários e integrados rodam com cobertura mínima de 80%. Os
+No CI (`Flaviojcf/pipelines`), unitários e integrados rodam com cobertura mínima de 80%. Os
 repositórios e o publisher do Kafka entram nessa conta pelos testes com Testcontainers: ao criar
 um adapter novo, acrescente o teste dele em `IntegratedTests/Infrastructure/`.

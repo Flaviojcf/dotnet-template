@@ -23,7 +23,7 @@ dotnet new vsa-worker -n MinhaEmpresa.MeuWorker --serviceSlug meu-worker
 |---|---|---|
 | `--useKafka` | `true` | Consumidor Kafka de exemplo (Confluent.Kafka) e health check do consumidor |
 | `--useSerilog` | `true` | Logs com Serilog (console; Seq em desenvolvimento e Docker) |
-| `--useCiCd` | `true` | Workflows do GitHub Actions que usam `Flaviojcf/flaviojcf-pipelines` |
+| `--useCiCd` | `true` | Workflows do GitHub Actions que usam `Flaviojcf/pipelines` |
 | `--serviceSlug` | `company-sample-service` | Nome kebab-case usado em imagem, CI/CD e Compose |
 
 ## Executar

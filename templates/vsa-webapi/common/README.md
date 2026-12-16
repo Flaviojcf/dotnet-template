@@ -25,7 +25,7 @@ dotnet new vsa-webapi -n MinhaEmpresa.MinhaApi --serviceSlug minha-api
 | `--useOpenTelemetry` | `true` | Traces e métricas com OpenTelemetry |
 | `--useSwagger` | `true` | Documentação Swagger/OpenAPI |
 | `--useAuth` | `true` | Autenticação JWT e repasse do token do usuário às APIs chamadas |
-| `--useCiCd` | `true` | Workflows do GitHub Actions que usam `Flaviojcf/flaviojcf-pipelines` |
+| `--useCiCd` | `true` | Workflows do GitHub Actions que usam `Flaviojcf/pipelines` |
 | `--serviceSlug` | `company-sample-service` | Nome kebab-case usado em imagem, CI/CD e Compose |
 
 ## Executar

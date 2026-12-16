@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   promote:
-    uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/helm-values-image-update.yml@main
+    uses: Flaviojcf/pipelines/.github/workflows/helm-values-image-update.yml@main
     with:
       service_name: company-sample-service
       gitops_repository: ${{ github.repository_owner }}/company-sample-service-config
