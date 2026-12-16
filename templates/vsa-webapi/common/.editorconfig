@@ -60,14 +60,14 @@ csharp_style_namespace_declarations = file_scoped:error
 csharp_style_prefer_method_group_conversion = true:silent
 csharp_style_prefer_top_level_statements = true:silent
 csharp_style_prefer_primary_constructors = true:none
-csharp_style_expression_bodied_methods = false:silent
-csharp_style_expression_bodied_constructors = false:silent
+csharp_style_expression_bodied_methods = false:error
+csharp_style_expression_bodied_constructors = false:error
 csharp_style_expression_bodied_operators = true:error
 csharp_style_expression_bodied_properties = true:error
 csharp_style_expression_bodied_indexers = true:error
 csharp_style_expression_bodied_accessors = true:error
 csharp_style_expression_bodied_lambdas = true:error
-csharp_style_expression_bodied_local_functions = true:error
+csharp_style_expression_bodied_local_functions = false:error
 
 [*.{cs,vb}]
 dotnet_style_prefer_simplified_boolean_expressions = true:suggestion
@@ -92,11 +92,11 @@ csharp_style_var_when_type_is_apparent = true:error
 
 # Expression-bodied members
 csharp_style_expression_bodied_accessors = true:error
-csharp_style_expression_bodied_constructors = false:silent
+csharp_style_expression_bodied_constructors = false:error
 csharp_style_expression_bodied_indexers = true:error
 csharp_style_expression_bodied_lambdas = true:error
-csharp_style_expression_bodied_local_functions = true:error
-csharp_style_expression_bodied_methods = false:silent
+csharp_style_expression_bodied_local_functions = false:error
+csharp_style_expression_bodied_methods = false:error
 csharp_style_expression_bodied_operators = true:error
 csharp_style_expression_bodied_properties = true:error
 
@@ -303,8 +303,8 @@ dotnet_diagnostic.CA1819.severity = none
 # CA1822: Mark members as static
 dotnet_diagnostic.CA1822.severity = none
 
-# CA1848: Use the LoggerMessage delegates
-dotnet_diagnostic.CA1848.severity = none
+# CA1848: Use the LoggerMessage delegates (logs go through [LoggerMessage] classes)
+dotnet_diagnostic.CA1848.severity = error
 
 # CA1860: Avoid using 'Enumerable.Any()' extension method
 dotnet_diagnostic.CA1860.severity = none
@@ -358,6 +358,14 @@ dotnet_diagnostic.IDE0046.severity = none
 
 # IDE0053: Use expression body for lambda expression
 dotnet_diagnostic.IDE0053.severity = none
+
+# Methods, constructors and local functions use block bodies ({ }), never =>.
+# IDE0021: Use block body for constructors
+dotnet_diagnostic.IDE0021.severity = error
+# IDE0022: Use block body for methods
+dotnet_diagnostic.IDE0022.severity = error
+# IDE0061: Use block body for local functions
+dotnet_diagnostic.IDE0061.severity = error
 
 # IDE0058: Expression value is never used
 dotnet_diagnostic.IDE0058.severity = none
@@ -414,3 +422,12 @@ dotnet_diagnostic.S6605.severity = none
 
 # S6781: JWT secret keys should not be disclosed
 dotnet_diagnostic.S6781.severity = none
+
+#### House code style ####
+
+# FJC0001: every statement separated from the previous one by a blank line
+dotnet_diagnostic.FJC0001.severity = error
+
+# IDE2000: no more than one blank line in a row
+dotnet_style_allow_multiple_blank_lines_experimental = false
+dotnet_diagnostic.IDE2000.severity = error

@@ -1,0 +1,27 @@
+name: Promote to PRD
+
+# Manual promotion: copies the image running in dsv to prd (same digest, no rebuild).
+# Fails unless environments/prd.yaml in company-sample-service-config has enabled: true.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-prd
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    uses: Flaviojcf/pipelines/.github/workflows/helm-values-image-update.yml@main
+    with:
+      service_name: company-sample-service
+      gitops_repository: ${{ github.repository_owner }}/company-sample-service-config
+      source_values_file: environments/dsv.yaml
+      values_file: environments/prd.yaml
+      require_enabled: true
+      commit_message: "chore(gitops): promote company-sample-service to prd"
+    secrets:
+      GITOPS_APP_ID: ${{ secrets.GITOPS_APP_ID }}
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

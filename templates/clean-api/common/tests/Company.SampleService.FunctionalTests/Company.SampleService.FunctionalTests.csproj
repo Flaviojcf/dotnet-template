@@ -18,6 +18,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Company.SampleService.Application\Company.SampleService.Application.csproj" />
-    <ProjectReference Include="..\Company.SampleService.CommomTestsUtilities\Company.SampleService.CommomTestsUtilities.csproj" />
+    <ProjectReference Include="..\Company.SampleService.CommonTestsUtilities\Company.SampleService.CommonTestsUtilities.csproj" />
   </ItemGroup>
 </Project>

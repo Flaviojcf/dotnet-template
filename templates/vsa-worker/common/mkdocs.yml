@@ -1,0 +1,15 @@
+site_name: Company.SampleService
+site_description: Worker .NET com Vertical Slice Architecture (company-sample-service).
+docs_dir: docs
+
+nav:
+  - Início: index.md
+  - Arquitetura:
+      - Fatias e projetos: architecture/slices.md
+      - Saúde do worker: architecture/health.md
+      - Logs estruturados: architecture/logging.md
+      - Configuração e segredos: architecture/configuration.md
+      - Testes: architecture/testing.md
+
+plugins:
+  - techdocs-core

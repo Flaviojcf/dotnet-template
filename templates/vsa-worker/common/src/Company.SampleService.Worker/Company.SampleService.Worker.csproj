@@ -1,6 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk.Worker">
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Web SDK only for the minimal Kestrel host that serves /health to the cluster probes. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" />
 #if (useSerilog)
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Settings.Configuration" />
@@ -14,9 +14,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="appsettings.Docker.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <Content Update="appsettings.*.json">
       <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <!-- Local-only settings: never shipped in the container image. -->
+    <Content Update="appsettings.Development.json;appsettings.Test.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
 </Project>

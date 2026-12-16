@@ -17,6 +17,7 @@ public sealed class CampaignEligibilityClient : ICampaignEligibilityClient
         ILogger<CampaignEligibilityClient> logger)
     {
         _api = api;
+
         _logger = logger;
     }
 
@@ -24,6 +25,8 @@ public sealed class CampaignEligibilityClient : ICampaignEligibilityClient
         CheckCampaignEligibilityRequest request,
         CancellationToken cancellationToken)
     {
+        _logger.LogCampaignApiCallStarted(request.CampaignId);
+
         try
         {
             var response = await _api.CheckEligibilityAsync(
@@ -31,6 +34,8 @@ public sealed class CampaignEligibilityClient : ICampaignEligibilityClient
                 request.DonorDocument,
                 request.Amount,
                 cancellationToken);
+
+            _logger.LogCampaignApiCallSucceeded(request.CampaignId, response.Eligible);
 
             return new CheckCampaignEligibilityResponse(
                 response.CampaignId,
@@ -41,55 +46,57 @@ public sealed class CampaignEligibilityClient : ICampaignEligibilityClient
         }
         catch (ApiException exception)
         {
-            _logger.LogWarning(
-                exception,
-                "Campaign API returned {StatusCode} while checking campaign {CampaignId}",
-                exception.StatusCode,
-                request.CampaignId);
+            _logger.LogCampaignApiUnsuccessful(exception, request.CampaignId, (int)exception.StatusCode);
 
             return CampaignEligibilityErrors.DownstreamUnsuccessful(exception.StatusCode);
         }
+        catch (ApiRequestException exception)
+        {
+            if (cancellationToken.IsCancellationRequested && exception.InnerException is OperationCanceledException)
+            {
+                _logger.LogCampaignApiCanceled(request.CampaignId);
+
+                return CampaignEligibilityErrors.Canceled();
+            }
+
+            if (exception.InnerException is OperationCanceledException or TimeoutRejectedException)
+            {
+                _logger.LogCampaignApiTimedOut(exception, request.CampaignId);
+
+                return CampaignEligibilityErrors.Timeout();
+            }
+
+            _logger.LogCampaignApiRequestFailed(exception, request.CampaignId);
+
+            return CampaignEligibilityErrors.RequestFailed();
+        }
         catch (TimeoutRejectedException exception)
         {
-            _logger.LogWarning(
-                exception,
-                "Campaign API timed out while checking campaign {CampaignId}",
-                request.CampaignId);
+            _logger.LogCampaignApiTimedOut(exception, request.CampaignId);
 
             return CampaignEligibilityErrors.Timeout();
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            _logger.LogWarning(
-                exception,
-                "Campaign API HTTP client timeout elapsed while checking campaign {CampaignId}",
-                request.CampaignId);
+            _logger.LogCampaignApiTimedOut(exception, request.CampaignId);
 
             return CampaignEligibilityErrors.Timeout();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            _logger.LogInformation(
-                "Campaign eligibility request for campaign {CampaignId} was canceled by the caller",
-                request.CampaignId);
+            _logger.LogCampaignApiCanceled(request.CampaignId);
 
             return CampaignEligibilityErrors.Canceled();
         }
         catch (HttpRequestException exception)
         {
-            _logger.LogWarning(
-                exception,
-                "Campaign API request failed while checking campaign {CampaignId}",
-                request.CampaignId);
+            _logger.LogCampaignApiRequestFailed(exception, request.CampaignId);
 
             return CampaignEligibilityErrors.RequestFailed();
         }
         catch (Exception exception)
         {
-            _logger.LogError(
-                exception,
-                "Unexpected error while checking campaign {CampaignId}",
-                request.CampaignId);
+            _logger.LogCampaignApiUnexpectedError(exception, request.CampaignId);
 
             return CampaignEligibilityErrors.Unexpected();
         }

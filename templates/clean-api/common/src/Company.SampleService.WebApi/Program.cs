@@ -25,27 +25,45 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        // Configuration of the environment, mounted by the platform chart from the config repository
+        // (environments/appsettings.<env>.json). It is read before the environment variables, so a
+        // variable (secret from Infisical, for example) always wins over the file.
+        builder.Configuration.AddJsonFile("config/appsettings.json", optional: true, reloadOnChange: false);
+
+        builder.Configuration.AddEnvironmentVariables();
+
+        builder.Configuration.AddCommandLine(args);
+
         builder.Services.AddWebApi(builder.Configuration);
+
         builder.Services.AddApplication();
+
         builder.Services.AddHttpInfrastructure(builder.Configuration);
+
 #if (useSqlServer)
         builder.Services.AddSqlServerInfrastructure(builder.Configuration);
+
 #endif
 #if (usePostgreSql)
         builder.Services.AddPostgreSqlInfrastructure(builder.Configuration);
+
 #endif
 #if (useMongoDB)
         builder.Services.AddMongoDbInfrastructure(builder.Configuration);
+
 #endif
 #if (useKafka)
         builder.Services.AddKafkaInfrastructure(builder.Configuration);
+
 #endif
 #if (useAuth)
         builder.Services.AddAuthInfrastructure(builder.Configuration);
-#endif
 
+#endif
         var app = builder.Build();
+
         app.UseWebApiPipeline();
+
         app.Run();
     }
 }

@@ -1,76 +1,58 @@
 # Company.SampleService
 
-Web API generated with the **VSA Web API** template.
+Web API .NET 10 gerada pelo template **VSA Web API** (`vsa-webapi`), organizada em fatias verticais.
+Documentação completa no TechDocs (`docs/`) e regras para agentes em [`AGENTS.md`](AGENTS.md).
 
-## Projects
+## Projetos
 
-| Project | Description |
+| Projeto | Descrição |
 |---|---|
-| `Application` | Vertical slices, Refit clients, Polly policies, settings, and use cases |
-| `Web API` | ASP.NET Core controllers, HTTP DTOs, pipeline, Dockerfile, and host configuration |
+| `src/Company.SampleService.Application` | Fatias verticais: use cases, clientes Refit + Polly, erros e settings validadas |
+| `src/Company.SampleService.WebApi` | Controllers, middlewares, autenticação, pipeline HTTP, Dockerfile |
+| `src/Company.SampleService.CodeStyle.Analyzers` | Analyzer da casa (FJC0001) e o code fix |
+| `tests/Company.SampleService.UnitTests` | Testes unitários |
+| `tests/Company.SampleService.IntegratedTests` | Testes integrados da API em memória |
 
-## Create a new project
+## Criar um projeto
 
 ```bash
-dotnet new vsa-webapi -n MyCompany.MyWebApi
+dotnet new vsa-webapi -n MinhaEmpresa.MinhaApi --serviceSlug minha-api
 ```
 
-## Template options
-
-| Flag | Default | Description |
+| Opção | Padrão | Descrição |
 |---|---|---|
-| `--useSerilog` | `true` | Adds Serilog console/Seq logging |
-| `--useOpenTelemetry` | `true` | Adds OpenTelemetry tracing and metrics |
-| `--useSwagger` | `true` | Adds Swagger/OpenAPI documentation |
-| `--useAuth` | `true` | Adds JWT authentication and forwards the user bearer token to downstream APIs |
-| `--useCiCd` | `true` | Adds GitHub Actions wrappers for `flaviojcf-pipelines` |
-| `--serviceSlug` | `company-sample-service` | Kebab-case name used by delivery resources |
+| `--useSerilog` | `true` | Logs com Serilog no console |
+| `--useOpenTelemetry` | `true` | Traces e métricas com OpenTelemetry |
+| `--useSwagger` | `true` | Documentação Swagger/OpenAPI |
+| `--useAuth` | `true` | Autenticação JWT e repasse do token do usuário às APIs chamadas |
+| `--useCiCd` | `true` | Workflows do GitHub Actions que usam `Flaviojcf/pipelines` |
+| `--serviceSlug` | `company-sample-service` | Nome kebab-case usado em imagem, CI/CD e Compose |
 
-## Running locally
+## Executar
 
 ```bash
-dotnet restore
-dotnet build
+dotnet build -c Release
+dotnet test -c Release
 dotnet run --project src/Company.SampleService.WebApi
 ```
 
-With Docker Compose:
+Com Docker Compose (`ASPNETCORE_ENVIRONMENT=Docker`):
 
 ```bash
 docker compose up -d
 ```
 
-## Downstream API settings
+## Configuração
 
-Each slice owns its own downstream settings. The sample campaign eligibility slice uses:
+- `appsettings.json`: sem segredos e sem endereços de ambiente.
+- `appsettings.Development.json`: valores só de desenvolvimento local (não vai para a imagem).
+- dsv/prd: `environments/appsettings.<amb>.json` do repositório `company-sample-service-config`, montado em
+  `config/appsettings.json`; segredos como `"infisical:<Chave>"`, entregues por variável de ambiente.
+- As options são validadas na inicialização: se faltar configuração, o app não sobe.
 
-```json
-"CampaignApi": {
-  "BaseUrl": "https://localhost:55903/",
-  "TimeoutSeconds": 10,
-  "Retry": {
-    "Attempts": 3,
-    "BaseDelayMilliseconds": 200
-  }
-}
-```
+## CI/CD
 
-## Project structure
-
-```text
-src/
-  Company.SampleService.Application/
-    Features/
-      Campaigns/
-        CheckEligibility/
-          Auth/
-          Contracts/
-          Downstream/
-          Errors/
-          Settings/
-          CheckCampaignEligibilityUseCase.cs
-          DependencyInjection.cs
-  Company.SampleService.WebApi/
-    Controllers/
-      v1/
-```
+- PR: build, testes unitários e integrados, cobertura (≥ 80%), varreduras e build da imagem.
+- Push na `main`: publica a imagem e atualiza `environments/dsv.yaml` no repositório de config.
+- Promoção para PRD: workflow manual **Promote to PRD**.
+- Dependabot: NuGet, GitHub Actions e Docker, semanal, com minor e patch agrupados.

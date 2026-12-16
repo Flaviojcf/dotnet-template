@@ -5,9 +5,6 @@
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
 #endif
-#if (useMediatR)
-    <PackageReference Include="MediatR" />
-#endif
 #if (useOpenTelemetry)
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />

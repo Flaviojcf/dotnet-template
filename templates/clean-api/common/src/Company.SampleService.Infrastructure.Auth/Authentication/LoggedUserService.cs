@@ -16,6 +16,7 @@ public sealed class LoggedUserService : ILoggedUserService
     public Guid? GetUserId()
     {
         var value = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         return Guid.TryParse(value, out var userId) ? userId : null;
     }
 }

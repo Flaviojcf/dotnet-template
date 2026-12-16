@@ -3,13 +3,20 @@
     <File Path=".dockerignore" />
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
+    <File Path="AGENTS.md" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="docker-compose.yml" />
+    <File Path="mkdocs.yml" />
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Company.SampleService.Application/Company.SampleService.Application.csproj" />
+    <Project Path="src/Company.SampleService.CodeStyle.Analyzers/Company.SampleService.CodeStyle.Analyzers.csproj" />
     <Project Path="src/Company.SampleService.Worker/Company.SampleService.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Company.SampleService.IntegratedTests/Company.SampleService.IntegratedTests.csproj" />
+    <Project Path="tests/Company.SampleService.UnitTests/Company.SampleService.UnitTests.csproj" />
   </Folder>
 </Solution>

@@ -1,17 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-#if (useMediatR)
-    <PackageReference Include="MediatR" />
-#endif
 #if (useFluentValidation)
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
 #endif
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Options" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Company.SampleService.Domain\Company.SampleService.Domain.csproj" />
-    <ProjectReference Include="..\Company.SampleService.Messages\Company.SampleService.Messages.csproj" />
   </ItemGroup>
 </Project>

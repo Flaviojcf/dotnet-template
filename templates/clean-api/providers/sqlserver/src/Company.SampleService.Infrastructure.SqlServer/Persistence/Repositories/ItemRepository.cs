@@ -1,29 +1,43 @@
 using Company.SampleService.Domain.Items;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Company.SampleService.Infrastructure.SqlServer.Persistence.Repositories;
 
 public sealed class ItemRepository : IItemRepository
 {
     private readonly CleanApiDbContext _dbContext;
+    private readonly ILogger<ItemRepository> _logger;
 
-    public ItemRepository(CleanApiDbContext dbContext)
+    public ItemRepository(CleanApiDbContext dbContext, ILogger<ItemRepository> logger)
     {
         _dbContext = dbContext;
+
+        _logger = logger;
     }
 
-    public Task AddAsync(Item item, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Item item, CancellationToken cancellationToken = default)
     {
-        return _dbContext.Items.AddAsync(item, cancellationToken).AsTask();
+        await _dbContext.Items.AddAsync(item, cancellationToken);
+
+        _logger.LogItemStaged(item.Id);
     }
 
-    public Task<Item?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Item?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _dbContext.Items.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        var item = await _dbContext.Items.AsNoTracking().FirstOrDefaultAsync(entity => entity.Id == id, cancellationToken);
+
+        _logger.LogItemLookedUp(id, item is not null);
+
+        return item;
     }
 
-    public Task<bool> ExistsByNameAsync(string name, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistsByNameAsync(string name, CancellationToken cancellationToken = default)
     {
-        return _dbContext.Items.AnyAsync(item => item.Name == name, cancellationToken);
+        var exists = await _dbContext.Items.AnyAsync(entity => entity.Name == name, cancellationToken);
+
+        _logger.LogItemNameChecked(exists);
+
+        return exists;
     }
 }

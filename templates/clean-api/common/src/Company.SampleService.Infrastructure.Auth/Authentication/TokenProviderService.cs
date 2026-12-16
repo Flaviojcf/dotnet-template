@@ -20,6 +20,7 @@ public sealed class TokenProviderService : ITokenProviderService
     public string Generate(Guid userId, string email, string role)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]

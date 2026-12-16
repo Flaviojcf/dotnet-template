@@ -43,8 +43,10 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,INTERNAL://0.0.0.0:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     ports:
       - "9092:9092"
@@ -64,7 +66,23 @@ services:
       context: .
       dockerfile: src/Company.SampleService.WebApi/Dockerfile
     environment:
+      # Valores só para desenvolvimento local; nos ambientes, os segredos vêm do Infisical.
       ASPNETCORE_ENVIRONMENT: Docker
+#if (useSqlServer)
+      ConnectionStrings__SqlServer: "Server=sqlserver,1433;Database=sample_service;User Id=sa;Password=Your_password123;TrustServerCertificate=True;"
+#endif
+#if (usePostgreSql)
+      ConnectionStrings__PostgreSql: "Host=postgresql;Port=5432;Database=sample_service;Username=postgres;Password=postgres"
+#endif
+#if (useMongoDB)
+      MongoDb__ConnectionString: "mongodb://mongodb:27017"
+#endif
+#if (useKafka)
+      KafkaSettings__BootstrapServers: "kafka:29092"
+#endif
+#if (useAuth)
+      JwtSettings__SecretKey: "local-development-only-signing-key-0123456789"
+#endif
     depends_on:
 #if (useSqlServer)
       - sqlserver

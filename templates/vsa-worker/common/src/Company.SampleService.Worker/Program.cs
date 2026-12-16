@@ -1,7 +1,5 @@
 using Company.SampleService.Application.DependencyInjection;
-#if (useSerilog)
-using Serilog;
-#endif
+using Company.SampleService.Worker.DependencyInjection;
 
 namespace Company.SampleService.Worker;
 
@@ -11,23 +9,22 @@ public class Program
 
     public static void Main(string[] args)
     {
-        CreateHostBuilder(args).Build().Run();
-    }
+        var builder = WebApplication.CreateBuilder(args);
 
-    public static IHostBuilder CreateHostBuilder(string[] args)
-    {
-        return Host.CreateDefaultBuilder(args)
-            .ConfigureServices((hostContext, services) =>
-            {
-                services.AddApplication(hostContext.Configuration);
-#if (useSerilog)
+        // Application settings mounted by the platform chart (config repository), overridden by
+        // environment variables (Infisical secrets), so the environment always wins.
+        builder.Configuration
+            .AddJsonFile("config/appsettings.json", optional: true, reloadOnChange: false)
+            .AddEnvironmentVariables();
 
-                services.AddSerilog((serviceProvider, loggerConfiguration) => loggerConfiguration
-                    .ReadFrom.Configuration(hostContext.Configuration)
-                    .ReadFrom.Services(serviceProvider)
-                    .Enrich.FromLogContext()
-                    .WriteTo.Console());
-#endif
-            });
+        builder.Services.AddApplication(builder.Configuration);
+
+        builder.Services.AddWorkerHost(builder.Configuration);
+
+        var app = builder.Build();
+
+        app.UseWorkerHost();
+
+        app.Run();
     }
 }

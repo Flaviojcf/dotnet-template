@@ -11,7 +11,14 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        // Application settings mounted by the platform chart (config repository), overridden by
+        // environment variables (Infisical secrets), so the environment always wins.
+        builder.Configuration
+            .AddJsonFile("config/appsettings.json", optional: true, reloadOnChange: false)
+            .AddEnvironmentVariables();
+
         builder.Services.AddApplication(builder.Configuration);
+
         builder.Services.AddWebApi(builder.Configuration);
 
         var app = builder.Build();

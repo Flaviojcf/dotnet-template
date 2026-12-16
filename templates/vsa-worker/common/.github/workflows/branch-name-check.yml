@@ -2,8 +2,8 @@ name: Branch Name Check
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, reopened]
 
 jobs:
   branch-name-check:
-    uses: Flaviojcf/flaviojcf-pipelines/.github/workflows/branch-name-check.yml@main
+    uses: Flaviojcf/pipelines/.github/workflows/branch-name-check.yml@main

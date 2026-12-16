@@ -1,9 +1,7 @@
 #if (useSwagger)
 using Asp.Versioning;
 #endif
-#if (useMediatR)
-using MediatR;
-#endif
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Company.SampleService.WebApi.Controllers.v1;
@@ -18,12 +16,9 @@ namespace Company.SampleService.WebApi.Controllers.v1;
 #endif
 public abstract class BaseApiController : ControllerBase
 {
-#if (useMediatR)
-    protected BaseApiController(IMediator mediator)
+    /// <summary>Trace of the current request, logged by the controllers so the whole flow can be correlated.</summary>
+    protected string CurrentTraceId()
     {
-        Mediator = mediator;
+        return Activity.Current?.TraceId.ToString() ?? HttpContext.TraceIdentifier;
     }
-
-    protected IMediator Mediator { get; }
-#endif
 }

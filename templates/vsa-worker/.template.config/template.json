@@ -28,7 +28,7 @@
     "useCiCd": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Include GitHub Actions wrappers for the flaviojcf-pipelines reusable CI/CD workflows.",
+      "description": "Include GitHub Actions wrappers for the Flaviojcf/pipelines reusable CI/CD workflows.",
       "defaultValue": "true"
     },
     "serviceSlug": {
@@ -47,22 +47,46 @@
         {
           "condition": "(!useKafka)",
           "exclude": [
-            "src/Company.SampleService.Application/Common/Abstractions/BaseKafkaConsumer.cs",
+            "src/Company.SampleService.Application/Common/Kafka/**",
             "src/Company.SampleService.Application/Common/Settings/KafkaSettings.cs",
-            "src/Company.SampleService.Application/Features/SampleEvent/SampleEvent.cs",
-            "src/Company.SampleService.Application/Features/SampleEvent/SampleEventConsumer.cs"
+            "src/Company.SampleService.Application/Features/SampleEvent/**",
+            "src/Company.SampleService.Worker/Health/**",
+            "tests/Company.SampleService.UnitTests/Application/Common/Kafka/**",
+            "tests/Company.SampleService.UnitTests/Application/Features/SampleEvent/**",
+            "tests/Company.SampleService.UnitTests/TestDoubles/FakeKafkaConsumer.cs",
+            "tests/Company.SampleService.UnitTests/TestDoubles/ManualTimeProvider.cs",
+            "tests/Company.SampleService.UnitTests/Worker/Health/**",
+            "tests/Company.SampleService.IntegratedTests/Configurations/InMemoryKafka.cs",
+            "tests/Company.SampleService.IntegratedTests/Configurations/RecordingNotificationService.cs",
+            "tests/Company.SampleService.IntegratedTests/Features/**"
           ]
         },
         {
           "condition": "(!useCiCd)",
           "exclude": [
-            ".github/**"
+            ".github/workflows/**"
           ]
         }
       ]
     }
   ],
   "specialCustomOperations": {
+    "**/*.cs": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [ "#if" ],
+            "else": [ "#else" ],
+            "elseif": [ "#elseif" ],
+            "endif": [ "#endif" ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
     "**/*.csproj": {
       "operations": [
         {

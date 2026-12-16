@@ -38,12 +38,6 @@
       "description": "Include Kafka messaging infrastructure (Confluent.Kafka).",
       "defaultValue": "false"
     },
-    "useMediatR": {
-      "type": "parameter",
-      "datatype": "bool",
-      "description": "Use MediatR for CQRS dispatch. When false, use cases are injected directly into controllers.",
-      "defaultValue": "true"
-    },
     "useFluentValidation": {
       "type": "parameter",
       "datatype": "bool",
@@ -77,7 +71,7 @@
     "useCiCd": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Include GitHub Actions wrappers for the flaviojcf-pipelines reusable CI/CD workflows.",
+      "description": "Include GitHub Actions wrappers for the Flaviojcf/pipelines reusable CI/CD workflows.",
       "defaultValue": "true"
     },
     "serviceSlug": {
@@ -98,13 +92,26 @@
           "exclude": [
             "src/Company.SampleService.Infrastructure.Auth/**",
             "src/Company.SampleService.Application/Abstractions/Authentication/**",
-            "src/Company.SampleService.Application/Settings/JwtSettings.cs"
+            "src/Company.SampleService.Application/Settings/JwtSettings.cs",
+            "tests/Company.SampleService.UnitTests/Infrastructure/Auth/**"
+          ]
+        },
+        {
+          "condition": "(!useFluentValidation)",
+          "exclude": [
+            "src/Company.SampleService.Application/UseCases/**/*RequestValidator.cs"
+          ]
+        },
+        {
+          "condition": "(!useOpenTelemetry)",
+          "exclude": [
+            "src/Company.SampleService.WebApi/Observability/**"
           ]
         },
         {
           "condition": "(!useCiCd)",
           "exclude": [
-            ".github/**"
+            ".github/workflows/**"
           ]
         }
       ]
@@ -131,6 +138,22 @@
     }
   ],
   "specialCustomOperations": {
+    "**/Dockerfile": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [ "#if" ],
+            "else": [ "#else" ],
+            "elseif": [ "#elseif" ],
+            "endif": [ "#endif" ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
     "**/*.csproj": {
       "operations": [
         {
